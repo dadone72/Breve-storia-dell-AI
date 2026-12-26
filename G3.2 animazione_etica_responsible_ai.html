@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etica &amp; Responsible AI – Timeline Interattiva</title>
+<style>
+  :root {
+    --primary: #142D55;
+    --accent: #0078D4;
+    --highlight: #D75F14;
+    --success: #107C10;
+    --danger: #C50F1F;
+    --bg: #F4F6F9;
+    --card: #FFFFFF;
+    --text: #1F2937;
+    --muted: #64748B;
+    --border: #CBD5E1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Header */
+  header {
+    background: var(--primary);
+    color: #FFFFFF;
+    padding: 14px 32px;
+    border-bottom: 4px solid var(--accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  header h1 { font-size: 24px; font-weight: 700; letter-spacing: 0.3px; }
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.16);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  /* Stage centrale */
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 24px;
+    cursor: pointer;
+    min-height: 0;
+  }
+  .slide-card {
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: 0 12px 34px rgba(20,45,85,0.12);
+    border-top: 7px solid var(--primary);
+    width: 100%;
+    max-width: 1520px;
+    height: 100%;
+    max-height: 820px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    overflow: hidden;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .slide-card.switching {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .visual-pane {
+    background: #F8FAFC;
+    border-right: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+  }
+  .visual-pane svg {
+    width: 100%;
+    height: 100%;
+    max-width: 640px;
+    max-height: 540px;
+  }
+
+  .info-pane {
+    padding: 26px 36px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 11px;
+    min-height: 0;
+  }
+  .era-tag {
+    display: inline-block;
+    align-self: flex-start;
+    background: #FDF0E6;
+    color: var(--highlight);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 7px;
+    letter-spacing: 0.4px;
+  }
+  .step-title {
+    font-size: 34px;
+    line-height: 1.12;
+    color: var(--primary);
+    font-weight: 800;
+  }
+  .step-subtitle {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .step-desc {
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .pm-note {
+    background: #E8F4FD;
+    border-left: 5px solid var(--accent);
+    padding: 11px 14px;
+    border-radius: 7px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--primary);
+  }
+
+  /* Riquadro immagine online sotto il testo */
+  .ref-image-box {
+    margin-top: 6px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #F8FAFC;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex: 1;
+    min-height: 140px;
+    max-height: 220px;
+    overflow: hidden;
+  }
+  .ref-image-box img {
+    width: 100%;
+    height: calc(100% - 20px);
+    object-fit: contain;
+    border-radius: 6px;
+    background: #FFFFFF;
+  }
+  .ref-caption {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.2;
+  }
+  .ref-caption a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .ref-caption a:hover { text-decoration: underline; }
+
+  /* Footer & Timeline */
+  footer {
+    background: #FFFFFF;
+    border-top: 1px solid #E2E8F0;
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-shrink: 0;
+  }
+  .nav-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-prev {
+    background: #F1F5F9;
+    color: var(--primary);
+    border: 1px solid var(--border);
+  }
+  .btn-prev:hover:not(:disabled) { background: #E2E8F0; }
+  .btn-next {
+    background: var(--highlight);
+    color: #FFFFFF;
+  }
+  .btn-next:hover:not(:disabled) { background: #B84D0D; }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .timeline {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #CBD5E1;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+    position: relative;
+  }
+  .dot:hover { transform: scale(1.25); background: var(--accent); }
+  .dot.active {
+    background: var(--highlight);
+    transform: scale(1.35);
+    box-shadow: 0 0 0 4px rgba(215,95,20,0.2);
+  }
+  .dot.visited { background: var(--primary); }
+
+  /* Animazioni SVG */
+  @keyframes pulseNode { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+  .pulse1 { animation: pulseNode 2.2s ease-in-out infinite; }
+  .pulse2 { animation: pulseNode 2.2s ease-in-out 0.6s infinite; }
+  .pulse3 { animation: pulseNode 2.2s ease-in-out 1.2s infinite; }
+  .pulse4 { animation: pulseNode 2.2s ease-in-out 1.8s infinite; }
+
+  @keyframes dashFlow { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+  .flow-line { stroke-dasharray: 8 6; animation: dashFlow 1s linear infinite; }
+
+  @keyframes tiltBeam {
+    0%, 100% { transform: rotate(-9deg); }
+    50% { transform: rotate(9deg); }
+  }
+  .balance-beam {
+    transform-origin: 200px 108px;
+    animation: tiltBeam 4s ease-in-out infinite;
+  }
+
+  @keyframes scanX {
+    0%, 100% { transform: translateX(0px); }
+    50% { transform: translateX(130px); }
+  }
+  .scanner { animation: scanX 3s ease-in-out infinite; }
+
+  @keyframes shieldGlow {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .shield-pulse {
+    transform-origin: 200px 145px;
+    animation: shieldGlow 2.6s ease-in-out infinite;
+  }
+
+  @keyframes checkPop {
+    0%, 15% { opacity: 0.25; }
+    30%, 90% { opacity: 1; }
+    100% { opacity: 0.25; }
+  }
+  .chk1 { animation: checkPop 5s infinite; }
+  .chk2 { animation: checkPop 5s 0.7s infinite; }
+  .chk3 { animation: checkPop 5s 1.4s infinite; }
+  .chk4 { animation: checkPop 5s 2.1s infinite; }
+  .chk5 { animation: checkPop 5s 2.8s infinite; }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+  .float-slow { animation: floatY 3s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Etica &amp; Responsible AI nel Project Management</h1>
+  <div class="header-meta">
+    <span class="pill" id="counter">1 / 8</span>
+  </div>
+</header>
+
+<main id="stage">
+  <article class="slide-card" id="card">
+    <div class="visual-pane">
+      <div id="svgContainer" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
+    </div>
+    <div class="info-pane">
+      <span class="era-tag" id="eraTag"></span>
+      <h2 class="step-title" id="stepTitle"></h2>
+      <div class="step-subtitle" id="stepSubtitle"></div>
+      <p class="step-desc" id="stepDesc"></p>
+      <div class="pm-note" id="pmNote"></div>
+      <div class="ref-image-box">
+        <img id="refImg" src="" alt="" loading="lazy">
+        <div class="ref-caption">
+          <span id="refCaption"></span> · Fonte: <a id="refLink" href="#" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>
+        </div>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer>
+  <button class="nav-btn btn-prev" id="btnPrev">← Indietro</button>
+  <div class="timeline" id="timeline"></div>
+  <button class="nav-btn btn-next" id="btnNext">Avanti →</button>
+</footer>
+
+<script>
+  const steps = [
+    {
+      era: "PMI Code of Ethics",
+      title: "Etica & Responsible AI",
+      subtitle: "I 4 pilastri valoriali del PMI applicati all'AI",
+      desc: "Il <em>PMI Code of Ethics and Professional Conduct</em> guida le decisioni del Project Manager davanti a tecnologie probabilistiche e dilemmi etici, fondandosi su <strong>Responsibility, Respect, Fairness e Honesty</strong>.",
+      note: "<strong>Regola PMP:</strong> La tecnologia evolve rapidamente, ma l'etica professionale guida ogni scelta su dati, persone e impatti di business.",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/B2M_-_AI_x_Robotics_Handshake.png",
+      imgPage: "https://commons.wikimedia.org/wiki/File:B2M_-_AI_x_Robotics_Handshake.png",
+      imgCaption: "Interazione responsabile tra uomo, business e AI",
+      svg: `
+      <svg viewBox="0 0 400 300">
+        <line x1="200" y1="145" x2="95" y2="75" stroke="#0078D4" stroke-width="3" class="flow-line"/>
+        <line x1="200" y1="145" x2="305" y2="75" stroke="#0078D4" stroke-width="3" class="flow-line"/>
+        <line x1="200" y1="145" x2="95" y2="215" stroke="#0078D4" stroke-width="3" class="flow-line"/>
+        <line x1="200" y1="145" x2="305" y2="215" stroke="#0078D4" stroke-width="3" class="flow-line"/>
+        <circle cx="200" cy="145" r="46" fill="#142D55"/>
+        <text x="200" y="140" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">RESPONSIBLE</text>
+        <text x="200" y="160" text-anchor="middle" font-size="18" font-weight="800" fill="#FDBA74">AI</text>
+        <rect x="25" y="45" width="140" height="52" rx="12" fill="#E8F4FD" stroke="#0078D4" stroke-width="2.5" class="pulse1"/>
+        <text x="95" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="#142D55">Responsibility</text>
+        <rect x="235" y="45" width="140" height="52" rx="12" fill="#FDF0E6" stroke="#D75F14" stroke-width="2.5" class="pulse2"/>
+        <text x="305" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="#D75F14">Respect</text>
+        <rect x="25" y="190" width="140" height="52" rx="12" fill="#DCFCE7" stroke="#107C10" stroke-width="2.5" class="pulse3"/>
+        <text x="95" y="221" text-anchor="middle" font-size="13" font-weight="700" fill="#107C10">Fairness</text>
+        <rect x="235" y="190" width="140" height="52" rx="12" fill="#F3E8FF" stroke="#6B21A8" stroke-width="2.5" class="pulse4"/>
+        <text x="305" y="221" text-anchor="middle" font-size="13" font-weight="700" fill="#6B21A8">Honesty</text>
+        <text x="200" y="280" text-anchor="middle" font-size="14" font-weight="700" fill="#64748B">4 pilastri etici per governare l'AI</text>
+      </svg>`
+    },
+    {
+      era: "Pilastro 1 · Responsibility",
+      title: "Responsibility & Accountability",
+      subtitle: "Supervisione umana (Human Oversight) reale",
+      desc: "Il Project Manager resta <strong>sempre responsabile</strong> delle decisioni e dei deliverable consegnati: non può scaricare la colpa su un algoritmo o su un fornitore AI per errori, ritardi o violazioni di sicurezza.",
+      note: "<strong>Idea chiave:</strong> <em>Human-in-the-Loop</em> significa revisione umana competente e potere di blocco, non un semplice timbro automatico.",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Human-robot.jpg",
+      imgPage: "https://commons.wikimedia.org/wiki/File:Human-robot.jpg",
+      imgCaption: "Controllo umano e collaborazione con sistemi AI",
+      svg: `
+      <svg viewBox="0 0 400 300">
+        <!-- Flusso AI -> Gate Umano -> Stakeholder -->
+        <rect x="24" y="105" width="96" height="72" rx="10" fill="#E8F4FD" stroke="#0078D4" stroke-width="2.5"/>
+        <text x="72" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#142D55">Output AI</text>
+        <text x="72" y="156" text-anchor="middle" font-size="11" fill="#0078D4">Proposta</text>
+        <line x1="120" y1="141" x2="155" y2="141" stroke="#0078D4" stroke-width="4" class="flow-line"/>
+        <!-- Scudo Human Oversight -->
+        <g class="shield-pulse">
+          <path d="M200 68 L248 88 V142 C248 176 226 198 200 212 C174 198 152 176 152 142 V88 Z" fill="#142D55" stroke="#D75F14" stroke-width="4"/>
+          <text x="200" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">HUMAN</text>
+          <text x="200" y="152" text-anchor="middle" font-size="12" font-weight="700" fill="#FDBA74">OVERSIGHT</text>
+          <text x="200" y="172" text-anchor="middle" font-size="16" font-weight="800" fill="#86EFAC">✓</text>
+        </g>
+        <line x1="248" y1="141" x2="282" y2="141" stroke="#107C10" stroke-width="4" class="flow-line"/>
+        <rect x="282" y="105" width="94" height="72" rx="10" fill="#DCFCE7" stroke="#107C10" stroke-width="2.5"/>
+        <text x="329" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#107C10">Deliverable</text>
+        <text x="329" y="156" text-anchor="middle" font-size="11" fill="#166534">Validato PM</text>
+        <text x="200" y="280" text-anchor="middle" font-size="14" font-weight="700" fill="#64748B">L'AI suggerisce; il PM decide e risponde</text>
+      </svg>`
+    },
+    {
+      era: "Pilastro 2 · Respect",
+      title: "Respect: IP, Copyright e Privacy",
+      subtitle: "Tutelare proprietà intellettuale e dignità delle persone",
+      desc: "Applicare il rispetto nell'uso dell'AI significa verificare le <strong>licenze di dataset e modelli</strong>, presidiare il rischio di violazione del copyright su testi/codice generati e proteggere i lavoratori da sorveglianza invasiva.",
+      note: "<strong>Idea chiave:</strong> Nei progetti software o creativi, verificare sempre la compatibilità legale degli output generati prima del rilascio commerciale.",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Copyright.svg",
+      imgPage: "https://commons.wikimedia.org/wiki/File:Copyright.svg",
+      imgCaption: "Simbolo del copyright e della proprietà intellettuale",
+      svg: `
+      <svg viewBox="0 0 400 300">
+        <!-- Documento centrale -->
+        <rect x="135" y="45" width="130" height="168" rx="10" fill="#FFFFFF" stroke="#142D55" stroke-width="3"/>
+        <rect x="155" y="75" width="90" height="12" rx="4" fill="#CBD5E1"/>
+        <rect x="155" y="102" width="75" height="12" rx="4" fill="#CBD5E1"/>
+        <rect x="155" y="129" width="90" height="12" rx="4" fill="#CBD5E1"/>
+        <rect x="155" y="156" width="60" height="12" rx="4" fill="#93C5FD"/>
+        <!-- Badge Copyright -->
+        <g class="float-slow">
+          <circle cx="115" cy="85" r="34" fill="#142D55" stroke="#0078D4" stroke-width="3"/>
+          <text x="115" y="96" text-anchor="middle" font-size="34" font-weight="700" fill="#FFFFFF">©</text>
+        </g>
+        <!-- Badge Privacy -->
+        <g class="float-slow" style="animation-delay:1s">
+          <circle cx="285" cy="180" r="34" fill="#D75F14" stroke="#FDBA74" stroke-width="3"/>
+          <rect x="272" y="176" width="26" height="22" rx="4" fill="#FFFFFF"/>
+          <path d="M277 176 V169 C277 162 293 162 293 169 V176" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+        </g>
+        <rect x="90" y="232" width="220" height="30" rx="15" fill="#E8F4FD" stroke="#0078D4" stroke-width="1.5"/>
+        <text x="200" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="#142D55">Licenze · Copyright · Dati PII</text>
+        <text x="200" y="286" text-anchor="middle" font-size="14" font-weight="700" fill="#64748B">Rispetto di risorse, autori e lavoratori</text>
+      </svg>`
+    },
+    {
+      era: "Pilastro 3 · Fairness",
+      title: "Fairness: Equità e Audit dei Bias",
+      subtitle: "Rimuovere discriminazioni dai dati e dai modelli",
+      desc: "L'AI non è neutrale per definizione: un modello addestrato su dati storici sbilanciati può amplificare discriminazioni (es. selezione HR, accesso al credito). Servono <strong>Fairness Testing</strong> su sottogruppi diversi prima del Go-Live.",
+      note: "<strong>Idea chiave:</strong> L'equità richiede controlli oggettivi sui dati di training e accesso paritario agli strumenti AI all'interno del team.",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Balance_justice.svg",
+      imgPage: "https://commons.wikimedia.org/wiki/File:Balance_justice.svg",
+      imgCaption: "Bilancia di giustizia ed equità decisionale",
+      svg: `
+      <svg viewBox="0 0 400 300">
+        <!-- Base e pilastro -->
+        <rect x="130" y="232" width="140" height="16" rx="6" fill="#142D55"/>
+        <rect x="192" y="108" width="16" height="128" fill="#142D55"/>
+        <!-- Braccio oscillante -->
+        <g class="balance-beam">
+          <rect x="82" y="102" width="236" height="12" rx="6" fill="#0078D4"/>
+          <line x1="100" y1="114" x2="72" y2="176" stroke="#64748B" stroke-width="2.5"/>
+          <line x1="100" y1="114" x2="128" y2="176" stroke="#64748B" stroke-width="2.5"/>
+          <path d="M62 176 H138 C134 198 66 198 62 176 Z" fill="#D75F14"/>
+          <text x="100" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="#142D55">Gruppo A</text>
+
+          <line x1="300" y1="114" x2="272" y2="176" stroke="#64748B" stroke-width="2.5"/>
+          <line x1="300" y1="114" x2="328" y2="176" stroke="#64748B" stroke-width="2.5"/>
+          <path d="M262 176 H338 C334 198 266 198 262 176 Z" fill="#107C10"/>
+          <text x="300" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="#142D55">Gruppo B</text>
+        </g>
+        <circle cx="200" cy="108" r="14" fill="#142D55" stroke="#FFFFFF" stroke-width="3"/>
+        <text x="200" y="280" text-anchor="middle" font-size="14" font-weight="700" fill="#64748B">Equità algoritmica verificata su tutti i gruppi</text>
+      </svg>`
+    },
+    {
+      era: "Pilastro 4 · Honesty",
+      title: "Honesty: Trasparenza e XAI",
+      subtitle: "Dalla scatola nera (Black Box) all'Explainability",
+      desc: "Agire con onestà significa <strong>dichiarare quando si usa l'AI</strong> verso stakeholder e utenti, comunicare chiaramente limiti e margini di errore del modello e preferire soluzioni spiegabili (<em>Explainable AI</em>) nei contesti critici.",
+      note: "<strong>Idea chiave:</strong> Una decisione ad alto impatto deve poter essere motivata in modo trasparente, non giustificata con «lo ha detto il modello».",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Black_box_diagram.svg",
+      imgPage: "https://commons.wikimedia.org/wiki/File:Black_box_diagram.svg",
+      imgCaption: "Schema concettuale del sistema a scatola nera (Black Box)",
+      svg: `
+      <svg viewBox="0 0 400 300">
+        <!-- Input -->
+        <rect x="24" y="112" width="76" height="60" rx="8" fill="#E8F4FD" stroke="#0078D4" stroke-width="2"/>
+        <text x="62" y="147" text-anchor="middle" font-size="13" font-weight="700" fill="#142D55">Input</text>
+        <line x1="100" y1="142" x2="128" y2="142" stroke="#0078D4" stroke-width="4" class="flow-line"/>
+        <!-- Box che diventa trasparente -->
+        <rect x="128" y="72" width="144" height="140" rx="12" fill="#1E293B" stroke="#142D55" stroke-width="3"/>
+        <text x="200" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#93C5FD">BLACK BOX → XAI</text>
+        <circle cx="168" cy="135" r="9" fill="#0078D4"/>
+        <circle cx="200" cy="122" r="9" fill="#D75F14"/>
+        <circle cx="200" cy="160" r="9" fill="#107C10"/>
+        <circle cx="232" cy="142" r="9" fill="#FDBA74"/>
+        <line x1="177" y1="135" x2="191" y2="122" stroke="#CBD5E1" stroke-width="2"/>
+        <line x1="177" y1="135" x2="191" y2="160" stroke="#CBD5E1" stroke-width="2"/>
+        <line x1="209" y1="122" x2="223" y2="142" stroke="#CBD5E1" stroke-width="2"/>
+        <line x1="209" y1="160" x2="223" y2="142" stroke="#CBD5E1" stroke-width="2"/>
+        <!-- Lente scanner -->
+        <g class="scanner">
+          <circle cx="135" cy="142" r="32" fill="rgba(0,120,212,0.18)" stroke="#38BDF8" stroke-width="4"/>
+          <line x1="158" y1="166" x2="178" y2="188" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+        </g>
+        <!-- Output -->
+        <line x1="272" y1="142" x2="300" y2="142" stroke="#107C10" stroke-width="4" class="flow-line"/>
+        <rect x="300" y="112" width="76" height="60" rx="8" fill="#DCFCE7" stroke="#107C10" stroke-width="2"/>
+        <text x="338" y="147" text-anchor="middle" font-size="13" font-weight="700" fill="#107C10">Spiegato</text>
+        <text x="200" y="280" text-anchor="middle" font-size="14" font-weight="700" fill="#64748B">Dichiarazione d'uso, limiti e motivazioni chiare</text>
+      </svg>`
+    },
+    {
+      era: "Rischi Cognitivi & Dati",
+      title: "Tipologie di Bias da Intercettare",
+      subtitle: "Dal dataset storico fino all'Automation Bias del PM",
+      desc: "Oltre ai bias nei dati (<strong>Historical</strong> e <strong>Selection Bias</strong>), esistono rischi cognitivi del team: il <strong>Confirmation Bias</strong> (cercare conferme alle proprie idee) e l'<strong>Automation Bias</strong> (fidarsi acriticamente della macchina).",
+      note: "<strong>Tecnica difensiva:</strong> Usare <em>Adversarial Prompting</em> e revisione incrociata umana per mettere in discussione le conclusioni dell'AI.",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Cognitive_bias_codex_en.svg",
+      imgPage: "https://commons.wikimedia.org/wiki/File:Cognitive_bias_codex_en.svg",
+      imgCaption: "Cognitive Bias Codex: mappa dei pregiudizi cognitivi",
+      svg: `
+      <svg viewBox="0 0 400 300">
+        <!-- 4 quadranti -->
+        <rect x="30" y="42" width="160" height="92" rx="12" fill="#FEF2F2" stroke="#C50F1F" stroke-width="2.5" class="pulse1"/>
+        <text x="110" y="76" text-anchor="middle" font-size="14" font-weight="800" fill="#C50F1F">Historical Bias</text>
+        <text x="110" y="100" text-anchor="middle" font-size="11.5" fill="#7F1D1D">Pregiudizi già presenti</text>
+        <text x="110" y="116" text-anchor="middle" font-size="11.5" fill="#7F1D1D">nei dati del passato</text>
+
+        <rect x="210" y="42" width="160" height="92" rx="12" fill="#FDF0E6" stroke="#D75F14" stroke-width="2.5" class="pulse2"/>
+        <text x="290" y="76" text-anchor="middle" font-size="14" font-weight="800" fill="#D75F14">Selection Bias</text>
+        <text x="290" y="100" text-anchor="middle" font-size="11.5" fill="#7C2D12">Dataset non rappresentativo</text>
+        <text x="290" y="116" text-anchor="middle" font-size="11.5" fill="#7C2D12">del pubblico reale</text>
+
+        <rect x="30" y="152" width="160" height="92" rx="12" fill="#E8F4FD" stroke="#0078D4" stroke-width="2.5" class="pulse3"/>
+        <text x="110" y="186" text-anchor="middle" font-size="14" font-weight="800" fill="#0078D4">Confirmation Bias</text>
+        <text x="110" y="210" text-anchor="middle" font-size="11.5" fill="#142D55">Usare l'AI solo per</text>
+        <text x="110" y="226" text-anchor="middle" font-size="11.5" fill="#142D55">confermare le proprie ipotesi</text>
+
+        <rect x="210" y="152" width="160" height="92" rx="12" fill="#F3E8FF" stroke="#6B21A8" stroke-width="2.5" class="pulse4"/>
+        <text x="290" y="186" text-anchor="middle" font-size="14" font-weight="800" fill="#6B21A8">Automation Bias</text>
+        <text x="290" y="210" text-anchor="middle" font-size="11.5" fill="#4C1D95">Fiducia cieca nell'output</text>
+        <text x="290" y="226" text-anchor="middle" font-size="11.5" fill="#4C1D95">anche davanti ad anomalie</text>
+
+        <text x="200" y="280" text-anchor="middle" font-size="14" font-weight="700" fill="#64748B">Dati distorti + scorciatoie cognitive = errori critici</text>
+      </svg>`
+    },
+    {
+      era: "Quadro Normativo",
+      title: "EU AI Act: Approccio basato sul Rischio",
+      subtitle: "Classificare il progetto fin dal Business Case",
+      desc: "Il regolamento europeo struttura gli obblighi su 4 livelli: <strong>Rischio Inaccettabile</strong> (vietato), <strong>Alto Rischio</strong> (HR, credito, sanità con obblighi stringenti), <strong>Rischio Limitato</strong> (trasparenza chatbot) e <strong>Rischio Minimo</strong>.",
+      note: "<strong>Impatto PM:</strong> Identificare subito la fascia di rischio determina tempi, budget di compliance, log richiesti e coinvolgimento di Legal e DPO.",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Europe.svg",
+      imgPage: "https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg",
+      imgCaption: "Bandiera dell'Unione Europea (quadro normativo EU AI Act)",
+      svg: `
+      <svg viewBox="0 0 400 300">
+        <!-- Piramide dei 4 rischi EU AI Act -->
+        <polygon points="200,26 142,84 258,84" fill="#C50F1F"/>
+        <text x="200" y="72" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">VIETATO</text>
+
+        <polygon points="138,90 262,90 304,144 96,144" fill="#D75F14"/>
+        <text x="200" y="114" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">
+          ALTO RISCHIO
+          <tspan x="200" dy="16" font-size="10.5" font-weight="600">(HR, Credito, Sanità)</tspan>
+        </text>
+
+        <polygon points="92,150 308,150 348,202 52,202" fill="#0078D4"/>
+        <text x="200" y="173" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">
+          RISCHIO LIMITATO
+          <tspan x="200" dy="16" font-size="11" font-weight="600">(Obbligo di trasparenza)</tspan>
+        </text>
+
+        <polygon points="48,208 352,208 386,256 14,256" fill="#107C10"/>
+        <text x="200" y="230" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">
+          RISCHIO MINIMO
+          <tspan x="200" dy="16" font-size="11" font-weight="600">(Filtri spam, utility)</tspan>
+        </text>
+
+        <text x="200" y="282" text-anchor="middle" font-size="13.5" font-weight="700" fill="#64748B">Più alto è l'impatto sui diritti, più stringenti i controlli</text>
+      </svg>`
+    },
+    {
+      era: "Governance Operativa",
+      title: "AI Governance Gate Pre-Rilascio",
+      subtitle: "La checklist etica e di sicurezza prima del Go-Live",
+      desc: "Prima di autorizzare il rilascio di un sistema AI (o adottare un nuovo tool nel progetto), il PM verifica formalmente 5 controlli chiave: <strong>Privacy &amp; GDPR</strong>, <strong>Sicurezza</strong>, <strong>Fairness &amp; Bias</strong>, <strong>Human Oversight</strong> e <strong>Trasparenza</strong>.",
+      note: "<strong>Chiusura:</strong> Un progetto AI ha successo non solo se rispetta tempi e costi, ma se resta sicuro, equo e sostenibile nel tempo.",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Checklist.svg",
+      imgPage: "https://commons.wikimedia.org/wiki/File:Checklist.svg",
+      imgCaption: "Checklist di controllo qualità e governance",
+      svg: `
+      <svg viewBox="0 0 400 300">
+        <rect x="65" y="30" width="270" height="224" rx="14" fill="#FFFFFF" stroke="#142D55" stroke-width="3"/>
+        <rect x="65" y="30" width="270" height="40" rx="12" fill="#142D55"/>
+        <text x="200" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">GO-LIVE GOVERNANCE GATE</text>
+
+        <g class="chk1">
+          <circle cx="98" cy="96" r="11" fill="#107C10"/>
+          <text x="98" y="100" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">✓</text>
+          <text x="122" y="101" font-size="14" font-weight="700" fill="#1F2937">1. Privacy, Anonimizzazione &amp; DPO</text>
+        </g>
+        <g class="chk2">
+          <circle cx="98" cy="130" r="11" fill="#107C10"/>
+          <text x="98" y="134" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">✓</text>
+          <text x="122" y="135" font-size="14" font-weight="700" fill="#1F2937">2. Sicurezza &amp; Prompt Injection</text>
+        </g>
+        <g class="chk3">
+          <circle cx="98" cy="164" r="11" fill="#107C10"/>
+          <text x="98" y="168" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">✓</text>
+          <text x="122" y="169" font-size="14" font-weight="700" fill="#1F2937">3. Fairness &amp; Bias Testing</text>
+        </g>
+        <g class="chk4">
+          <circle cx="98" cy="198" r="11" fill="#107C10"/>
+          <text x="98" y="202" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">✓</text>
+          <text x="122" y="203" font-size="14" font-weight="700" fill="#1F2937">4. Human Oversight definito</text>
+        </g>
+        <g class="chk5">
+          <circle cx="98" cy="232" r="11" fill="#107C10"/>
+          <text x="98" y="236" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">✓</text>
+          <text x="122" y="237" font-size="14" font-weight="700" fill="#1F2937">5. Trasparenza verso gli utenti</text>
+        </g>
+
+        <text x="200" y="282" text-anchor="middle" font-size="14" font-weight="700" fill="#64748B">5 verifiche essenziali prima del rilascio</text>
+      </svg>`
+    }
+  ];
+
+  let current = 0;
+
+  const card = document.getElementById('card');
+  const svgContainer = document.getElementById('svgContainer');
+  const eraTag = document.getElementById('eraTag');
+  const stepTitle = document.getElementById('stepTitle');
+  const stepSubtitle = document.getElementById('stepSubtitle');
+  const stepDesc = document.getElementById('stepDesc');
+  const pmNote = document.getElementById('pmNote');
+  const refImg = document.getElementById('refImg');
+  const refCaption = document.getElementById('refCaption');
+  const refLink = document.getElementById('refLink');
+  const counter = document.getElementById('counter');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const timeline = document.getElementById('timeline');
+
+  steps.forEach((s, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    dot.title = `${i + 1}. ${s.title}`;
+    dot.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goTo(i);
+    });
+    timeline.appendChild(dot);
+  });
+
+  refLink.addEventListener('click', (e) => e.stopPropagation());
+
+  function render(index) {
+    const s = steps[index];
+    svgContainer.innerHTML = s.svg;
+    eraTag.textContent = s.era;
+    stepTitle.textContent = s.title;
+    stepSubtitle.textContent = s.subtitle;
+    stepDesc.innerHTML = s.desc;
+    pmNote.innerHTML = s.note;
+    refImg.src = s.img;
+    refImg.alt = s.imgCaption;
+    refCaption.textContent = s.imgCaption;
+    refLink.href = s.imgPage;
+    counter.textContent = `${index + 1} / ${steps.length}`;
+    btnPrev.disabled = index === 0;
+    btnNext.disabled = index === steps.length - 1;
+
+    const dots = timeline.querySelectorAll('.dot');
+    dots.forEach((d, i) => {
+      d.className = 'dot' + (i === index ? ' active' : (i < index ? ' visited' : ''));
+    });
+  }
+
+  function goTo(index) {
+    if (index < 0 || index >= steps.length || index === current) return;
+    card.classList.add('switching');
+    setTimeout(() => {
+      current = index;
+      render(current);
+      card.classList.remove('switching');
+    }, 180);
+  }
+
+  function nextStep() { if (current < steps.length - 1) goTo(current + 1); }
+  function prevStep() { if (current > 0) goTo(current - 1); }
+
+  document.getElementById('stage').addEventListener('click', nextStep);
+  btnNext.addEventListener('click', (e) => { e.stopPropagation(); nextStep(); });
+  btnPrev.addEventListener('click', (e) => { e.stopPropagation(); prevStep(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', ' ', 'Enter'].includes(e.key)) {
+      e.preventDefault();
+      nextStep();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      prevStep();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      goTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      goTo(steps.length - 1);
+    }
+  });
+
+  render(0);
+</script>
+</body>
+</html>
